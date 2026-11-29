@@ -9,7 +9,9 @@ import { FaGithub } from "react-icons/fa";
 type Project = {
   title: string;
   description: string;
-  src: string;
+  src?: string;
+  // Where the project was done, shown in the details dialog (e.g. the course)
+  context?: string;
   body: string;
   points?: string[];
   tech: string[];
@@ -19,7 +21,7 @@ type Project = {
   tint?: string;
 };
 
-const caseStudies: Project[] = [
+const caseStudies: (Project & { src: string })[] = [
   {
     title: "INTEGRATE Framework",
     description: "Internal Integration Delivery Pipeline Framework at IBM",
@@ -65,6 +67,68 @@ const caseStudies: Project[] = [
       "Connects to Watsonx Discovery to retrieve relevant Guardium documents",
       "Frontend built in React; API orchestrates retrieval + generation flow",
       "Accelerated response time for internal sellers and reduced onboarding friction",
+    ],
+  },
+];
+
+// BITS Pilani M.E., first semester. Screenshots to be added later (src omitted).
+const mastersProjects: Project[] = [
+  {
+    title: "Phoenix DTN",
+    description: "Delivers messages when no end-to-end network path exists.",
+    context: "Advanced Computer Networks · BITS Pilani",
+    tint: "tint-cyan",
+    ctaLink: "https://github.com/Jrap-bit/phoenix-dtn",
+    tech: ["Python", "pandas", "matplotlib", "TCP"],
+    body: "A disruption-tolerant networking system for when a continuous end-to-end path may not exist: nodes store messages, carry them while disconnected, and forward them when suitable contacts appear. It runs as a simulator with a live TCP relay demo, compares the Phoenix routing policy with four classic baselines, and generates a browser report that replays contacts and message copies.",
+    points: [
+      "Five network scenarios from 10 to 20 nodes, plus a measured real-world contact trace (SocioPatterns)",
+      "Models transfer timing, finite per-node buffers, delivery receipts and the cost of control traffic between peers",
+      "Paired multi-seed evaluation with 95% bootstrap confidence intervals, ablations and sweeps; the results report also states where Phoenix loses",
+    ],
+  },
+  {
+    title: "Shelf to Screen",
+    description: "Predicts a new user's movie ratings from the books they've rated.",
+    context: "Data Mining · BITS Pilani",
+    tint: "tint-violet",
+    ctaLink: "https://github.com/Jrap-bit/transfer-aware-dupgt",
+    tech: ["Python", "PyTorch", "Jina embeddings", "Qwen LLM"],
+    body: "Cold-start rating prediction across domains, from Amazon 2023 Books to Movies & TV. It extends the DUPGT-CDR cross-domain recommender with three additions that make the transfer aware of what a reader actually liked, and of when the transfer can’t be trusted.",
+    points: [
+      "Semantic gate: text embeddings of liked and disliked books adjust the model's transfer gate for each movie",
+      "LLM teacher: Qwen3.5-9B pairwise preferences used as a weak auxiliary loss, with shuffled and text-only controls",
+      "Uncertainty-aware fallback that reverts to the movie average when the cross-domain transfer is unreliable",
+      "Evaluated at 1% and 10% user overlap, with an interactive demo that shows every model's predictions side by side",
+    ],
+  },
+  {
+    title: "Sanctum",
+    description: "Clinic workspace for therapy records with reviewed, local AI summaries.",
+    context: "Software Engineering and Management · BITS Pilani",
+    tint: "tint-rose",
+    ctaLink: "https://github.com/Jrap-bit/sanctum",
+    tech: ["Next.js", "FastAPI", "PostgreSQL", "Redis", "Docker", "Ollama"],
+    body: "A clinic-controlled workspace for therapy records: session notes, reviewed import of historical documents, local AI summaries, explainable decision-table indicators, and PDF reports. AI output stays a draft until a practitioner reviews it. A course prototype built and tested on synthetic data only.",
+    points: [
+      "Separate clinician, admin and oversight roles, with access grants and an audit log",
+      "OCR import of historical documents with page-by-page review before anything is saved",
+      "Summaries from a locally run model (Qwen3 4B via Ollama), called over HTTP rather than embedded",
+      "Encrypted document storage, plus backup and verified restore",
+    ],
+  },
+  {
+    title: "Cold Chain Quality Assurance",
+    description: "Checks cold-chain temperature logs for deviations and data gaps.",
+    context: "Object-Oriented Analysis & Design · BITS Pilani",
+    tint: "tint-blue",
+    tech: ["Python", "SQLite", "Design patterns"],
+    body: "A Python tool that assesses a shipment batch's temperature readings against a temperature policy and reports whether the batch stayed in range, deviated, or has too little data to tell.",
+    points: [
+      "Adapter pattern for reading sources and Strategy pattern for temperature policies, with immutable domain objects",
+      "Strict imports: a file with duplicate times, invalid values, mixed sensors or the wrong batch is rejected and earlier data is kept",
+      "Gaps longer than the policy allows are counted as unknown rather than guessed",
+      "Versioned policies and saved assessment history in SQLite, exported as HTML and CSV reports, with ten automated workflow tests",
     ],
   },
 ];
@@ -142,29 +206,38 @@ function Tags({ items }: { items: string[] }) {
   );
 }
 
-function CaseStudy({ project, flip, onOpen }: { project: Project; flip: boolean; onOpen: () => void }) {
+// Case studies always ship with a screenshot
+function CaseStudy({ project, flip, onOpen }: { project: Project & { src: string }; flip: boolean; onOpen: () => void }) {
   return (
     <motion.article
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      // Starts visible; only slides into place, so content never depends on the scroll trigger
+      initial={{ y: 28 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.8, ease }}
       className={`${project.tint} grid items-center gap-6 md:gap-10 md:grid-cols-[1.15fr_1fr]`}
     >
+      {/* Browser-window frame: neutral depth shadow; the tint only touches the edge highlight and hover border */}
       <button
         type="button"
         onClick={onOpen}
         aria-label={`Read the ${project.title} story`}
-        className={`group relative block aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/10 shadow-[0_30px_70px_-35px_var(--tint)] transition-shadow duration-700 hover:shadow-[0_36px_80px_-30px_var(--tint)] ${flip ? "md:order-2" : ""}`}
+        className={`group relative block rounded-2xl border border-hairline bg-panel/90 p-1.5 text-left shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--tint)_22%,transparent),0_50px_90px_-45px_oklch(0.02_0.02_255/0.95),0_16px_32px_-20px_oklch(0.02_0.02_255/0.8)] transition-[transform,border-color] duration-700 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-[color-mix(in_oklch,var(--tint)_40%,transparent)] ${flip ? "md:order-2" : ""}`}
       >
-        <Image
-          src={project.src}
-          alt=""
-          fill
-          sizes="(max-width: 768px) 100vw, 55vw"
-          className="object-cover object-top transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.035]"
-        />
-        <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
+        <span aria-hidden="true" className="flex items-center gap-1.5 px-2.5 pt-1.5 pb-2.5">
+          <span className="size-2.5 rounded-full bg-[var(--tint)] opacity-80" />
+          <span className="size-2.5 rounded-full bg-white/15" />
+          <span className="size-2.5 rounded-full bg-white/15" />
+        </span>
+        <span className="relative block aspect-[16/10] overflow-hidden rounded-xl ring-1 ring-white/5">
+          <Image
+            src={project.src}
+            alt=""
+            fill
+            sizes="(max-width: 768px) 100vw, 55vw"
+            className="object-cover object-top transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+          />
+        </span>
       </button>
 
       <div className="flex flex-col gap-5">
@@ -188,7 +261,7 @@ function CaseStudy({ project, flip, onOpen }: { project: Project; flip: boolean;
   );
 }
 
-function SideProjectIndex({ onOpen }: { onOpen: (p: Project) => void }) {
+function ProjectIndex({ items, onOpen }: { items: Project[]; onOpen: (p: Project) => void }) {
   const [hovered, setHovered] = useState<Project | null>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -205,15 +278,24 @@ function SideProjectIndex({ onOpen }: { onOpen: (p: Project) => void }) {
       onPointerLeave={() => setHovered(null)}
     >
       <ul className="border-t border-hairline">
-        {sideProjects.map((p) => (
+        {items.map((p) => (
           <li key={p.title} className="border-b border-hairline">
             <div
               className="group relative grid items-center gap-x-6 gap-y-2 py-5 md:py-6 grid-cols-[auto_1fr_auto] md:grid-cols-[minmax(0,14rem)_1fr_auto_auto]"
               onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(p)}
             >
               {/* Phones get a thumbnail; desktop gets the floating preview */}
-              <div className="relative row-span-2 md:hidden size-16 overflow-hidden rounded-lg ring-1 ring-white/10">
-                <Image src={p.src} alt="" fill sizes="64px" className="object-cover object-top" />
+              <div className={`${p.tint ?? "tint-cyan"} relative row-span-2 md:hidden size-16 overflow-hidden rounded-lg ring-1 ring-white/10`}>
+                {p.src ? (
+                  <Image src={p.src} alt="" fill sizes="64px" className="object-cover object-top" />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="flex size-full items-center justify-center bg-[color-mix(in_oklch,var(--tint)_14%,transparent)] font-display text-2xl font-semibold text-tint"
+                  >
+                    {p.title[0]}
+                  </span>
+                )}
               </div>
 
               <button
@@ -228,7 +310,7 @@ function SideProjectIndex({ onOpen }: { onOpen: (p: Project) => void }) {
                 <Tags items={p.tech.slice(0, 3)} />
               </div>
 
-              {p.ctaLink && (
+              {p.ctaLink ? (
                 <a
                   href={p.ctaLink}
                   target="_blank"
@@ -238,6 +320,9 @@ function SideProjectIndex({ onOpen }: { onOpen: (p: Project) => void }) {
                 >
                   <ArrowUpRight className="size-4" aria-hidden="true" />
                 </a>
+              ) : (
+                // keeps the tag column aligned with rows that have a link
+                <span aria-hidden="true" className="hidden md:block size-10" />
               )}
             </div>
           </li>
@@ -251,7 +336,7 @@ function SideProjectIndex({ onOpen }: { onOpen: (p: Project) => void }) {
         className="pointer-events-none fixed left-0 top-0 z-30 hidden md:block"
       >
         <AnimatePresence>
-          {hovered && (
+          {hovered?.src && (
             <motion.div
               key={hovered.title}
               initial={{ opacity: 0, scale: 0.9, rotate: -3 }}
@@ -305,9 +390,13 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
             transition={{ duration: 0.45, ease }}
             className={`${project.tint ?? "tint-cyan"} relative flex max-h-[92svh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-hairline bg-panel shadow-[0_40px_90px_-30px_oklch(0.04_0.02_255)]`}
           >
-            <div className="relative aspect-[16/8] shrink-0">
-              <Image src={project.src} alt={`${project.title} screenshot`} fill sizes="672px" className="object-cover object-top" />
-              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-panel via-panel/10 to-transparent" />
+            <div className={project.src ? "relative aspect-[16/8] shrink-0" : "relative h-16 shrink-0"}>
+              {project.src && (
+                <>
+                  <Image src={project.src} alt={`${project.title} screenshot`} fill sizes="672px" className="object-cover object-top" />
+                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-panel via-panel/10 to-transparent" />
+                </>
+              )}
               <button
                 ref={closeRef}
                 type="button"
@@ -324,6 +413,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   {project.title}
                 </h3>
                 <p className="mt-1 text-soft">{project.description}</p>
+                {project.context && <p className="mt-2 text-sm font-medium text-tint">{project.context}</p>}
               </div>
               <p className="text-[1.0625rem] leading-[1.75] text-white/85">{project.body}</p>
               {project.points && (
@@ -355,19 +445,15 @@ export default function ProjectsSection() {
     <div>
       <h2 className="section-title mb-12 md:mb-16">Projects</h2>
 
-      <h3 className="mb-8 md:mb-10 font-display text-2xl md:text-3xl font-semibold tracking-tight text-white">
-        At IBM
-      </h3>
       <div className="flex flex-col gap-16 md:gap-24">
         {caseStudies.map((p, i) => (
           <CaseStudy key={p.title} project={p} flip={i % 2 === 1} onOpen={() => setOpen(p)} />
         ))}
       </div>
 
-      <h3 className="mt-24 md:mt-32 mb-6 font-display text-2xl md:text-3xl font-semibold tracking-tight text-white">
-        Side projects
-      </h3>
-      <SideProjectIndex onOpen={setOpen} />
+      <div className="mt-24 md:mt-32">
+        <ProjectIndex items={[...mastersProjects, ...sideProjects]} onOpen={setOpen} />
+      </div>
 
       <ProjectDialog project={open} onClose={close} />
     </div>

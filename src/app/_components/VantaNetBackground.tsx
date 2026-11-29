@@ -8,6 +8,8 @@ export default function VantaNetBackground() {
     // Dynamically import THREE and Vanta inside useEffect so they
     // never execute during SSR (localStorage is not available server-side).
     let cancelled = false;
+    // Respect "reduce motion": skip the WebGL animation and leave the static gradient
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     void (async () => {
       const THREE = await import('three');
@@ -24,7 +26,7 @@ export default function VantaNetBackground() {
         minWidth: 200.0,
         scale: 1.0,
         scaleMobile: 1.0,
-        color: 0x3b82f6,
+        color: 0x6fd3e8, // brand cyan
         backgroundColor: 0x00000000,
       });
     })();
