@@ -1,10 +1,47 @@
 // lib/notion.ts
-import { Client } from "@notionhq/client";
+import { APIErrorCode, Client, ClientErrorCode, isNotionClientError } from "@notionhq/client";
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 
 export const notion = new Client({
   auth: process.env.NOTION_TOKEN,
 });
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const RETRYABLE = new Set<string>([
+  APIErrorCode.RateLimited,
+  APIErrorCode.InternalServerError,
+  APIErrorCode.ServiceUnavailable,
+  ClientErrorCode.RequestTimeout,
+]);
+
+// Notion allows ~3 requests/second. Retry rate limits and transient failures with backoff
+// (0.5s, 1s, 2s) instead of failing; anything else is rethrown immediately.
+export async function withNotionRetry<T>(fn: () => Promise<T>, attempts = 4): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      const retryable = isNotionClientError(err) && RETRYABLE.has(err.code);
+      if (!retryable || i >= attempts - 1) throw err;
+      await sleep(500 * 2 ** i);
+    }
+  }
+}
+
+// Runs fn over items with at most `limit` in flight, keeping results in input order.
+export async function mapWithLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]!);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
 
 export async function getPageMetadata(slug: string) {
   const databaseId = process.env.NOTION_DATABASE_ID!;
@@ -24,10 +61,16 @@ export async function getPageMetadata(slug: string) {
   return page as PageObjectResponse;
 }
 
+// Notion returns at most 100 blocks per call; follow the cursor so long posts aren't cut off
 export async function getPageContent(pageId: string) {
-  const response = await notion.blocks.children.list({
-    block_id: pageId,
-  });
-
-  return response.results;
+  const blocks: Awaited<ReturnType<typeof notion.blocks.children.list>>["results"] = [];
+  let cursor: string | undefined = undefined;
+  do {
+    const response = await withNotionRetry(() =>
+      notion.blocks.children.list({ block_id: pageId, ...(cursor ? { start_cursor: cursor } : {}) }),
+    );
+    blocks.push(...response.results);
+    cursor = response.has_more ? (response.next_cursor ?? undefined) : undefined;
+  } while (cursor);
+  return blocks;
 }

@@ -280,6 +280,19 @@ body {
   will-change: transform;
 }
 
+/* Slow drift for the blog's featured cover; off for reduced motion */
+@keyframes cover-drift {
+  0%   { transform: scale(1.03) translate3d(0, 0, 0); }
+  100% { transform: scale(1.12) translate3d(-2%, -1.5%, 0); }
+}
+.animate-cover-drift {
+  animation: cover-drift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-cover-drift { animation: none; }
+}
+
 /* Browser surfaces carry the palette too */
 ::selection {
   background-color: oklch(0.74 0.14 305 / 0.45);

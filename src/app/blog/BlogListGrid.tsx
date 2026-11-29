@@ -13,11 +13,11 @@ const breakpointColumnsObj = {
 
 export default function BlogListGrid({ posts }: { posts: BlogPostPreview[] }) {
   return (
-    <div className="px-4 mt-24 max-w-7xl mx-auto">
+    <div className="mt-16 md:mt-20 max-w-7xl mx-auto">
       <Masonry
         breakpointCols={breakpointColumnsObj}
-        className="flex gap-6"
-        columnClassName="space-y-6"
+        className="flex gap-5"
+        columnClassName="space-y-5"
       >
         {posts.map((post, idx) => (
           <BlogPreview key={post.slug} post={post} idx={idx} />
