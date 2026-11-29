@@ -6,6 +6,126 @@
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Portfolio palette: blue-black ink, one cyan accent, indigo as the quiet second voice */
+  --color-ink: oklch(0.14 0.012 255);
+  --color-panel: oklch(0.18 0.014 255);
+  --color-hairline: oklch(0.88 0.03 235 / 0.1);
+  --color-brand: oklch(0.85 0.115 205);
+  --color-brand-deep: oklch(0.6 0.14 240);
+  --color-iris: oklch(0.72 0.11 280);
+  --color-soft: oklch(0.76 0.015 250);
+  /* Secondary accents: violet and rose soften the cyan; same lightness so they sit together */
+  --color-violet: oklch(0.74 0.14 305);
+  --color-rose: oklch(0.78 0.12 355);
+
+  --shadow-lift: inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 18px 40px -22px oklch(0.04 0.02 255 / 0.95);
+  --shadow-glow: inset 0 1px 0 0 oklch(1 0 0 / 0.07), -12px 22px 50px -26px oklch(0.8 0.13 210 / 0.45), 14px 28px 56px -28px oklch(0.74 0.14 305 / 0.4);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* One surface for every card on the portfolio */
+@utility panel {
+  position: relative;
+  background-color: oklch(0.18 0.014 255 / 0.72);
+  border: 1px solid var(--color-hairline);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-lift);
+  transition:
+    border-color 0.5s var(--ease-out-expo),
+    box-shadow 0.5s var(--ease-out-expo),
+    transform 0.5s var(--ease-out-expo),
+    background-color 0.5s var(--ease-out-expo);
+}
+
+@utility panel-hover {
+  &:hover {
+    border-color: oklch(0.85 0.115 205 / 0.32);
+    box-shadow: var(--shadow-glow);
+    background-color: oklch(0.2 0.016 255 / 0.85);
+  }
+}
+
+/* About cards: each card sets its own hue with a tint-* class */
+@utility panel-tint {
+  border-color: color-mix(in oklch, var(--tint) 16%, transparent);
+  background-image:
+    radial-gradient(120% 85% at 0% 0%, color-mix(in oklch, var(--tint) 17%, transparent), transparent 62%),
+    radial-gradient(70% 60% at 100% 100%, color-mix(in oklch, var(--tint) 7%, transparent), transparent 70%);
+  &:hover {
+    border-color: color-mix(in oklch, var(--tint) 42%, transparent);
+    box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.07), 0 22px 50px -24px color-mix(in oklch, var(--tint) 55%, transparent);
+  }
+}
+@utility text-tint { color: var(--tint); }
+@utility bar-tint { background-image: linear-gradient(90deg, color-mix(in oklch, var(--tint) 45%, transparent), var(--tint)); }
+@utility tint-cyan { --tint: oklch(0.82 0.12 205); }
+@utility tint-indigo { --tint: oklch(0.78 0.12 275); }
+@utility tint-violet { --tint: oklch(0.78 0.13 305); }
+@utility tint-rose { --tint: oklch(0.8 0.12 355); }
+@utility tint-red { --tint: oklch(0.76 0.15 18); }
+@utility tint-orange { --tint: oklch(0.8 0.13 55); }
+@utility tint-amber { --tint: oklch(0.84 0.12 85); }
+@utility tint-green { --tint: oklch(0.82 0.13 155); }
+@utility tint-blue { --tint: oklch(0.78 0.12 245); }
+
+@utility section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: oklch(0.97 0.006 250);
+  text-wrap: balance;
+}
+
+@utility card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  color: oklch(0.95 0.008 250);
+}
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  background-color: var(--color-brand);
+  box-shadow: 0 10px 28px -14px oklch(0.8 0.13 210 / 0.7);
+  transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s var(--ease-out-expo), background-color 0.3s;
+  &:hover { background-color: oklch(0.9 0.1 205); box-shadow: 0 14px 34px -14px oklch(0.8 0.13 210 / 0.85); transform: translateY(-1px); }
+  &:active { transform: translateY(0); }
+  &:disabled { opacity: 0.6; pointer-events: none; }
+}
+
+@utility btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  color: oklch(0.95 0.008 250);
+  border: 1px solid oklch(0.88 0.03 235 / 0.18);
+  background-color: oklch(1 0 0 / 0.03);
+  transition: border-color 0.4s var(--ease-out-expo), color 0.3s, background-color 0.3s;
+  &:hover { border-color: oklch(0.74 0.14 305 / 0.55); color: oklch(0.85 0.1 305); background-color: oklch(0.74 0.14 305 / 0.08); }
 }
 
 :root {
@@ -140,7 +260,7 @@ body {
   background-size: 200px 200px;
   background-attachment: scroll;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip, not hidden: hidden makes body a scroll container and breaks position:sticky */
 }
 
 @keyframes scroll {
@@ -160,21 +280,21 @@ body {
   will-change: transform;
 }
 
-/* Seamless marquee for Certifications — items rendered twice in JSX,
-   so we only need to travel -50% to create a perfect loop */
-@keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+/* Browser surfaces carry the palette too */
+::selection {
+  background-color: oklch(0.74 0.14 305 / 0.45);
+  color: oklch(0.98 0 0);
 }
 
-.animate-marquee {
-  animation: marquee 35s linear infinite;
-  will-change: transform;
+html {
+  accent-color: var(--color-brand);
+  caret-color: var(--color-brand);
+  scrollbar-color: oklch(0.4 0.02 250) transparent;
 }
 
-/* Pause on hover — applied to the parent wrapper */
-.pause-on-hover:hover .animate-marquee {
-  animation-play-state: paused;
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
 }
 
 /* Add touch-pan-x utility for better mobile dragging */

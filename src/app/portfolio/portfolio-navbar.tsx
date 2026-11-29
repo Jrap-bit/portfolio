@@ -65,7 +65,7 @@ export default function PortfolioNavbar() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -50, opacity: 0 }}
           transition={{ duration: 0.35 }}
-          className="md:hidden fixed top-0 left-0 w-full z-50 px-6 py-4 bg-black/70 backdrop-blur-md border-b border-white/10 flex items-center justify-between"
+          className="md:hidden fixed top-0 left-0 w-full z-50 px-6 py-4 bg-ink/75 backdrop-blur-xl border-b border-hairline flex items-center justify-between"
         >
           {/* Hamburger Menu */}
           <button
@@ -82,15 +82,15 @@ export default function PortfolioNavbar() {
               href="https://github.com/Jrap-bit"
               target="_blank"
               aria-label="GitHub"
-              className="hover:text-blue-400 transition active:scale-95"
+              className="hover:text-brand transition active:scale-95"
             >
               <FaGithub />
             </a>
             <a
-              href="https://linkedin.com/in/parjanya"
+              href="https://linkedin.com/in/parjanyapandey"
               target="_blank"
               aria-label="LinkedIn"
-              className="hover:text-blue-400 transition active:scale-95"
+              className="hover:text-brand transition active:scale-95"
             >
               <FaLinkedin />
             </a>
@@ -98,7 +98,7 @@ export default function PortfolioNavbar() {
               href="/Resources/cv.pdf"
               target="_blank"
               aria-label="Resume"
-              className="hover:text-blue-400 transition active:scale-95"
+              className="hover:text-brand transition active:scale-95"
             >
               <FaFileAlt />
             </a>
@@ -112,14 +112,14 @@ export default function PortfolioNavbar() {
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="absolute top-full left-0 w-full bg-black/80 backdrop-blur-md text-white text-sm font-medium border-t border-white/10"
+                className="absolute top-full left-0 w-full bg-ink/95 backdrop-blur-xl text-white text-base font-medium border-t border-hairline"
               >
-                <ul className="flex flex-col divide-y divide-white/10">
+                <ul className="flex flex-col divide-y divide-hairline">
                   {sections.map((s) => (
                     <li key={s.id}>
                       <button
                         onClick={() => navigateToSection(s.id)}
-                        className="block w-full px-6 py-4 hover:bg-white/10 transition text-left"
+                        className="block w-full px-6 py-4 hover:bg-white/[0.04] hover:text-brand transition text-left"
                       >
                         {s.label}
                       </button>

@@ -39,6 +39,7 @@ export default function FancyText({
 
       {/* Bottom Layer: Gradient Text */}
       <span
+        aria-hidden="true"
         className="
           pointer-events-none
           absolute
@@ -53,7 +54,7 @@ export default function FancyText({
         "
         style={{
           // Use a radial gradient centered on the mouse position.
-          backgroundImage: `radial-gradient(circle at ${bgPos.x}% ${bgPos.y}%, #ce84f9, #89baef, #2af0d9)`,
+          backgroundImage: `radial-gradient(circle at ${bgPos.x}% ${bgPos.y}%, oklch(0.88 0.11 205), oklch(0.76 0.14 305), oklch(0.8 0.12 355))`,
         }}
       >
         {text}

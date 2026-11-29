@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useAnimation, useInView } from "framer-motion";
 import Image from "next/image";
-import { HeroHighlight, Highlight } from "~/components/ui/hero-highlight";
+import { Highlight } from "~/components/ui/hero-highlight";
 import FancyText from "~/app/portfolio/Fancytext";
-import { Button } from "~/components/ui/button";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { FaArrowLeft, FaGithub, FaLinkedin } from "react-icons/fa";
 
 export default function Hero() {
   const [isHovered, setIsHovered] = useState(false);
@@ -51,13 +50,14 @@ export default function Hero() {
       {/* Back to Portal Buttons */}
       <a
         href="/"
-        className="absolute top-6 left-6 z-50 hidden md:flex px-5 py-2 rounded-full text-white font-semibold text-sm md:text-base bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 shadow-[0_0_3px_1px_rgba(59,130,246,0.5)] hover:scale-105 hover:shadow-[0_0_10px_5px_rgba(59,130,246,0.7)] transition-all duration-300 ease-in-out"
+        className="btn-ghost absolute top-6 left-6 z-50 hidden md:inline-flex h-10 text-sm backdrop-blur-md"
       >
-        ⭠ Back to Portal
+        <FaArrowLeft className="size-3.5" aria-hidden="true" /> Back to Portal
       </a>
       <a
         href="/"
-        className="md:hidden absolute top-4 left-4 z-50 p-2 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 shadow-[0_0_3px_1px_rgba(59,130,246,0.5)] hover:scale-105 hover:shadow-[0_0_10px_5px_rgba(59,130,246,0.7)] transition-all duration-300 ease-in-out"
+        aria-label="Back to Portal"
+        className="md:hidden absolute top-4 left-4 z-50 p-2.5 rounded-full border border-hairline bg-ink/60 backdrop-blur-md text-white"
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
@@ -73,7 +73,7 @@ export default function Hero() {
           hidden: { opacity: 0, y: 30 },
           visible: { opacity: 1, y: 0 },
         }}
-        className={`group -mt-20 md:mt-0 mx-10 md:mr-23 relative w-[280px] h-[400px] md:w-[420px] md:h-[600px] rounded-4xl overflow-hidden ${isHovered ? "shadow-[0px_0px_130px_#00b8dbcc]" :"shadow-[0px_0px_80px_#38bdf8aa]"} border border-white/20 transition-all duration-500 cursor-default`}
+        className={`group -mt-20 md:mt-0 mx-10 md:mr-23 relative w-[280px] h-[400px] md:w-[420px] md:h-[600px] rounded-4xl overflow-hidden ${isHovered ? "shadow-[-24px_50px_100px_-30px_oklch(0.75_0.14_215/0.7),28px_40px_100px_-30px_oklch(0.7_0.16_305/0.6)]" : "shadow-[-20px_40px_90px_-35px_oklch(0.75_0.14_215/0.5),24px_34px_90px_-36px_oklch(0.7_0.16_305/0.45)]"} ring-1 ring-white/15 transition-shadow duration-700 ease-[var(--ease-out-expo)] cursor-default`}
       >
         <Image
           src="/images/real.jpg"
@@ -96,28 +96,28 @@ export default function Hero() {
       <div className="flex flex-col items-center md:items-start text-center md:text-left max-w-xl space-y-7">
         <motion.h1
           variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-          className="text-center md:text-left text-5xl md:text-6xl font-bold leading-tight space-y-1"
+          className="text-center md:text-left font-display leading-none"
         >
-          <span className="block text-xl md:text-3xl text-white/70 mb-1">Hey! I'm</span>
-          <FancyText text="Parjanya Pandey" className="text-5xl md:text-6xl font-bold text-white" />
+          <span className="block font-sans text-lg md:text-2xl font-medium text-soft mb-3">Hey! I'm</span>
+          <FancyText text="Parjanya Pandey" className="text-[3.25rem] md:text-7xl font-bold tracking-[-0.04em] text-white" />
         </motion.h1>
 
         <motion.p
           variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-          className="text-base md:text-xl text-muted-foreground"
+          className="text-lg md:text-xl font-medium text-white"
         >
-          <Highlight className="text-black dark:text-white text-center mb-10 leading-loose">
+          <Highlight className="leading-loose">
             Building secure digital experiences
           </Highlight>
           <br/>
-          <Highlight className="text-black dark:text-white text-center leading-8">
+          <Highlight className="leading-8">
             at the intersection of product and code
           </Highlight>
         </motion.p>
 
         <motion.p
           variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-          className="text-sm md:text-base text-neutral-100"
+          className="text-base md:text-[1.0625rem] leading-[1.75] text-soft max-w-[56ch]"
         >
           I’m a developer turned product thinker, working across cybersecurity, software, and web development. I enjoy crafting intuitive systems — where user needs, clean code, and sharp design all come together.
         </motion.p>
@@ -127,7 +127,7 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 0.85, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 18 }}
-            className="relative inline-block mt-4 py-3 px-6 rounded-xl overflow-hidden bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 shadow-[0_0_10px_#3b82f6aa] border border-blue-300/20 text-white font-semibold text-base md:text-lg backdrop-blur-md select-none"
+            className="relative inline-block mt-2 py-2.5 px-5 rounded-full overflow-hidden border border-violet/35 bg-violet/10 text-violet font-display font-semibold text-sm md:text-base select-none"
           >
             <span className="relative z-10 tracking-wide">
               ✦ Domain Expansion: Limitless Productivity ✦
@@ -136,41 +136,32 @@ export default function Hero() {
               initial={{ x: "-120%" }}
               animate={{ x: ["-120%", "120%"] }}
               transition={{ repeat: Infinity, duration: 1.3, ease: "easeInOut" }}
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-90 blur-2xl"
+              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent blur-xl"
             />
           </motion.div>
         )}
 
         <motion.div
           variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-          className={`flex flex-wrap gap-4 ${isHovered ? "pt-4 mt-3" : "pt-none"}`}
+          className="flex flex-wrap justify-center md:justify-start gap-3 pt-1"
         >
-          <a
-          href="#contact"
-          >
-
-          <Button className="px-6 py-2">Contact Me</Button>
+          <a href="#contact" className="btn-primary">
+            Contact Me
           </a>
-          <a
-            href="/Resources/cv.pdf"
-            target="_blank"
-            className="flex items-center justify-center"
-          >
-            <Button variant="default" className="px-6 py-2">
-              Download Resume
-            </Button>
+          <a href="/Resources/cv.pdf" target="_blank" rel="noreferrer" className="btn-ghost">
+            Download Resume
           </a>
         </motion.div>
 
         <motion.div
           variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-          className="flex gap-6 pt-4 text-2xl text-white/80"
+          className="flex gap-5 text-xl text-soft"
         >
-          <a href="https://github.com/Jrap-bit" target="_blank" rel="noreferrer">
-            <FaGithub className="hover:text-white transition" />
+          <a href="https://github.com/Jrap-bit" target="_blank" rel="noreferrer" aria-label="GitHub" className="hover:text-brand transition-colors">
+            <FaGithub />
           </a>
-          <a href="https://linkedin.com/in/parjanyapandey" target="_blank" rel="noreferrer">
-            <FaLinkedin className="hover:text-white transition" />
+          <a href="https://linkedin.com/in/parjanyapandey" target="_blank" rel="noreferrer" aria-label="LinkedIn" className="hover:text-brand transition-colors">
+            <FaLinkedin />
           </a>
         </motion.div>
       </div>
