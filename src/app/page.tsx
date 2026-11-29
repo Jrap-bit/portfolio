@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import Link from "next/link";
 import dynamic from "next/dynamic";
+import { ArrowRight } from "lucide-react";
 
 const VantaNetBackground = dynamic(() => import("~/app/_components/VantaNetBackground"), {
   ssr: false,
@@ -11,67 +11,71 @@ const VantaFogBackground = dynamic(() => import("~/app/_components/VantaFogBackg
   ssr: false,
 });
 
-export default function Home() {
-  const router = useRouter();
+const half =
+  "group relative isolate flex flex-1 items-center justify-center overflow-hidden text-white outline-none transition-[flex-grow] duration-700 ease-[var(--ease-out-expo)] md:hover:flex-[1.6] md:focus-visible:flex-[1.6] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70";
 
+function Label({ text }: { text: string }) {
   return (
-    <main className="flex h-screen w-screen font-semibold text-white overflow-hidden">
-      {/* Left - Portfolio */}
-      <motion.div
-        className="group relative flex items-center justify-center w-1/2 h-full overflow-hidden hover:w-[62.5%] transition-all duration-500 ease-in-out cursor-pointer"
-        onClick={() => router.push("/portfolio")}
-      >
-        {/* Vanta background */}
-        <div className="absolute inset-0 z-0">
+    <span className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-sm font-medium backdrop-blur-md transition-colors duration-500 group-hover:border-white/60 group-hover:bg-white/15">
+      {text}
+      <ArrowRight
+        className="size-4 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1"
+        aria-hidden="true"
+      />
+    </span>
+  );
+}
+
+export default function Home() {
+  return (
+    <main className="relative flex h-svh w-full flex-col md:flex-row overflow-hidden bg-ink">
+      <h1 className="sr-only">Parjanya Pandey</h1>
+
+      {/* Portfolio */}
+      <Link href="/portfolio" className={half}>
+        <div className="absolute inset-0 -z-20">
           <VantaNetBackground />
         </div>
-
-        {/* Gradient overlay above Vanta */}
-        <div className="absolute inset-0 z-10 bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#3b82f6] opacity-80" />
-
-        {/* Hover overlay */}
-        <div className="absolute inset-0 z-20 bg-black/20 group-hover:bg-black/10 transition duration-500" />
-
-        {/* Text content */}
-        <div className="relative z-30 text-center px-4">
-          <h1 className="text-3xl md:text-6xl mb-4 tracking-tight group-hover:tracking-normal transition-all duration-500">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,oklch(0.14_0.012_255/0.92)_0%,oklch(0.32_0.12_245/0.82)_55%,oklch(0.55_0.13_215/0.75)_100%)] transition-opacity duration-700 group-hover:opacity-85"
+        />
+        <div className="flex flex-col items-center px-6 text-center">
+          <h2 className="font-display text-[2.25rem] leading-[1.05] sm:text-5xl lg:text-6xl font-bold tracking-[-0.035em] text-balance">
             What I’ve Been Up To
-          </h1>
-          <p className="text-xs md:text-lg opacity-90">
+          </h2>
+          <p className="mt-4 max-w-[34ch] text-base md:text-lg leading-relaxed text-white/80 text-pretty">
             A portfolio grounded in curiosity, precision, and intent.
           </p>
+          <Label text="Portfolio" />
         </div>
-      </motion.div>
+      </Link>
 
-      {/* Divider */}
-      <div className="w-[2px] bg-white/100 blur-8px opacity-100 backdrop-blur-md z-20 pointer-events-none rounded-full" />
+      {/* Hairline between the halves: horizontal when stacked, vertical side by side */}
+      <div
+        aria-hidden="true"
+        className="relative z-30 h-px w-full md:h-full md:w-px bg-gradient-to-r md:bg-gradient-to-b from-transparent via-white/40 to-transparent pointer-events-none"
+      />
 
-      {/* Right - Blog */}
-      <motion.div
-        className="group relative flex items-center justify-center w-1/2 h-full overflow-hidden hover:w-[62.5%] transition-all duration-500 ease-in-out cursor-pointer"
-        onClick={() => router.push("/blog")}
-      >
-        {/* Vanta background */}
-        <div className="absolute inset-0 z-0">
+      {/* Blog */}
+      <Link href="/blog" className={half}>
+        <div className="absolute inset-0 -z-20">
           <VantaFogBackground />
         </div>
-
-        {/* Gradient overlay above Vanta */}
-        <div className="absolute inset-0 z-10 bg-gradient-to-bl from-[#350a5c] via-[#9958da] to-[#ff61b3] opacity-70" />
-
-        {/* Hover overlay */}
-        <div className="absolute inset-0 z-20 bg-black/20 group-hover:bg-black/5 transition duration-500" />
-
-        {/* Text content */}
-        <div className="relative z-100 text-center px-4 text-white">
-          <h1 className="text-3xl md:text-6xl mb-4 tracking-tight group-hover:tracking-normal transition-all duration-500">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(225deg,oklch(0.14_0.012_255/0.85)_0%,oklch(0.38_0.15_300/0.7)_55%,oklch(0.6_0.15_355/0.6)_100%)] transition-opacity duration-700 group-hover:opacity-85"
+        />
+        <div className="flex flex-col items-center px-6 text-center">
+          <h2 className="font-display text-[2.25rem] leading-[1.05] sm:text-5xl lg:text-6xl font-bold tracking-[-0.035em] text-balance">
             Thoughts That Don’t Sit Still
-          </h1>
-          <p className="text-xs md:text-lg opacity-90">
+          </h2>
+          <p className="mt-4 max-w-[34ch] text-base md:text-lg leading-relaxed text-white/80 text-pretty">
             Not everything needs a deadline
           </p>
+          <Label text="Blog" />
         </div>
-      </motion.div>
+      </Link>
     </main>
   );
 }

@@ -5,6 +5,7 @@ import BlogListWrapper from "./BlogListWrapper";
 import EphemerisHeader from "./EphemerisHeader";
 import Footer from "~/components/blog-footer";
 import StarfieldBackground from "./starfield";
+import { ArrowLeft } from "lucide-react";
 
 export const revalidate = 60;
 
@@ -59,17 +60,16 @@ if (!posts || posts.length === 0) {
       <StarfieldBackground />
       <a
         href="/"
-        className="absolute top-6 left-6 z-50 hidden md:flex px-5 py-2 rounded-full text-white font-semibold text-sm md:text-base bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 shadow-[0_0_3px_1px_rgba(59,130,246,0.5)] hover:scale-105 hover:shadow-[0_0_10px_5px_rgba(59,130,246,0.7)] transition-all duration-300 ease-in-out"
+        className="btn-ghost absolute top-6 left-6 z-50 hidden md:inline-flex h-10 text-sm backdrop-blur-md"
       >
-        ⭠ Back to Portal
+        <ArrowLeft className="size-3.5" aria-hidden="true" /> Back to Portal
       </a>
       <a
         href="/"
-        className="md:hidden absolute top-4 left-4 z-50 p-2 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 shadow-[0_0_3px_1px_rgba(59,130,246,0.5)] hover:scale-105 hover:shadow-[0_0_10px_5px_rgba(59,130,246,0.7)] transition-all duration-300 ease-in-out"
+        aria-label="Back to Portal"
+        className="md:hidden absolute top-4 left-4 z-50 flex size-10 items-center justify-center rounded-full border border-white/15 bg-black/50 backdrop-blur-md text-white"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-        </svg>
+        <ArrowLeft className="size-4" aria-hidden="true" />
       </a>
 
        {/* Blog Title */}

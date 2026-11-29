@@ -130,7 +130,7 @@ export const Highlight = ({
         display: "inline",
       }}
       className={cn(
-        `relative inline-block rounded-lg bg-gradient-to-r from-indigo-300 to-purple-300 px-1 pb-1 dark:from-indigo-500 dark:to-purple-500`,
+        `relative inline-block rounded-md bg-[linear-gradient(90deg,oklch(0.42_0.13_240/0.9),oklch(0.42_0.16_295/0.9),oklch(0.46_0.15_350/0.85))] px-1.5 pb-0.5`,
         className,
       )}
     >

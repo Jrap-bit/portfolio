@@ -60,6 +60,25 @@ function ShareButton({
   );
 }
 
+// Defined at module level: declaring it inside the render loop made React remount every
+// heading on each re-render (e.g. when the share bar appears), replaying its animation.
+// Blocks start visible and only slide into place, so text never waits on a delay.
+function Reveal({ children }: { children: React.ReactNode }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-60px" });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ y: 16 }}
+      animate={isInView ? { y: 0 } : {}}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className="prose-custom"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export default function ContentRenderer({
   blocks,
   title,
@@ -155,49 +174,9 @@ export default function ContentRenderer({
 
         {/* Blog Content */}
         <article className="mt-12 space-y-8">
-          {blocks.map((block, i) => {
-            const isHeading =
-              block.type === "heading_1" ||
-              block.type === "heading_2" ||
-              block.type === "heading_3";
-
-            const MotionWrapper = ({ children }: { children: React.ReactNode }) => {
-              const ref = useRef(null);
-              const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-              return (
-                <motion.div
-                  ref={ref}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{
-                    duration: 0.6,
-                    delay: i * 0.05,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="prose-custom"
-                >
-                  {children}
-                </motion.div>
-              );
-            };
-
-            return isHeading ? (
-              <MotionWrapper key={block.id}>
-                {renderBlocks([block])}
-              </MotionWrapper>
-            ) : (
-              <motion.div
-                key={block.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="prose-custom"
-              >
-                {renderBlocks([block])}
-              </motion.div>
-            );
-          })}
+          {blocks.map((block) => (
+            <Reveal key={block.id}>{renderBlocks([block])}</Reveal>
+          ))}
         </article>
 
         <div ref={contentEndRef} className="" />

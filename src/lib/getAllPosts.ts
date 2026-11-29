@@ -1,6 +1,6 @@
 // lib/getAllPosts.ts
 
-import { notion } from "~/lib/notion";
+import { notion, withNotionRetry } from "~/lib/notion";
 
 export async function getAllPosts() {
   const databaseId = process.env.NOTION_DATABASE_ID!;
@@ -9,7 +9,7 @@ export async function getAllPosts() {
   let cursor: string | undefined = undefined;
 
   do {
-    const response = await notion.databases.query({
+    const response = await withNotionRetry(() => notion.databases.query({
       database_id: databaseId,
       filter: {
         property: "Published",
@@ -24,7 +24,7 @@ export async function getAllPosts() {
         },
       ],
       ...(cursor ? { start_cursor: cursor } : {}),
-    });
+    }));
 
     allResults.push(...response.results);
     cursor = response.has_more ? (response.next_cursor ?? undefined) : undefined;

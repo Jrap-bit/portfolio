@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const certifications = [
   {
@@ -79,181 +80,176 @@ const certifications = [
   },
 ];
 
-/** Card used in both desktop marquee and mobile carousel */
-function CertCard({
-  title,
-  org,
-  logo,
-  description,
-  link,
-  mobile = false,
-}: (typeof certifications)[number] & { mobile?: boolean }) {
+type Cert = (typeof certifications)[number];
+
+// Issuers in order of first appearance, with counts, for the filter chips
+const issuers = certifications.reduce<{ org: string; count: number }[]>((acc, c) => {
+  const hit = acc.find((i) => i.org === c.org);
+  if (hit) hit.count++;
+  else acc.push({ org: c.org, count: 1 });
+  return acc;
+}, []);
+
+// Two half-masks punch a ticket notch into each side at the perforation line
+const NOTCH_Y = "5.25rem";
+const passMask = {
+  WebkitMask: `radial-gradient(circle 0.6rem at 0 ${NOTCH_Y}, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 0.6rem at 100% ${NOTCH_Y}, #0000 98%, #000) right / 51% 100% no-repeat`,
+  mask: `radial-gradient(circle 0.6rem at 0 ${NOTCH_Y}, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 0.6rem at 100% ${NOTCH_Y}, #0000 98%, #000) right / 51% 100% no-repeat`,
+};
+
+function CredentialPass({ title, org, logo, description, link }: Cert) {
   return (
-    <a
+    <motion.a
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       href={link}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group relative shrink-0 rounded-2xl border overflow-hidden flex flex-col gap-4 transition-all duration-300 cursor-pointer select-none
-        ${
-          mobile
-            ? "w-full h-full border-cyan-500/30 bg-white/10 backdrop-blur-md"
-            : "w-[300px] md:w-[380px] mx-3 border-white/20 bg-white/10 backdrop-blur-md hover:border-cyan-500/40 hover:bg-white/15 hover:shadow-[0_0_24px_rgba(34,211,238,0.12)]"
-        }`}
+      aria-label={`${title}, issued by ${org}. View credential`}
+      style={passMask}
+      className="group relative snap-start shrink-0 w-[84%] sm:w-[320px] md:w-[340px] flex flex-col overflow-hidden rounded-[1.25rem] border border-hairline bg-panel/80 transition-colors duration-500 hover:border-violet/45 hover:bg-panel focus-visible:outline-none focus-visible:border-brand"
     >
-      {/* Header */}
-      <div className="px-5 pt-6 flex items-center gap-3">
-        <div className="h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-gradient-to-br from-cyan-500/30 to-indigo-500/30 flex items-center justify-center border border-white/20">
-          <Image
-            src={logo}
-            alt={org}
-            width={48}
-            height={48}
-            className="w-full h-full object-contain p-1.5"
-          />
-        </div>
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold leading-snug bg-gradient-to-r from-cyan-300 to-indigo-300 bg-clip-text text-transparent line-clamp-2">
-            {title}
-          </h3>
-          <p className="text-xs text-white/60 mt-0.5">{org}</p>
-        </div>
-      </div>
+      {/* Holographic sweep: a light band that crosses the pass on hover, like the foil on a real ID */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(110deg,transparent_35%,oklch(0.85_0.115_205/0.13)_44%,oklch(0.74_0.14_305/0.15)_50%,oklch(0.8_0.12_355/0.12)_56%,transparent_62%)] bg-[length:260%_100%] bg-[position:120%_0] transition-[background-position] duration-[1100ms] ease-[var(--ease-out-expo)] group-hover:bg-[position:-30%_0] group-focus-visible:bg-[position:-30%_0]"
+      />
 
-      {/* Description */}
-      <div className="px-5 pb-6 flex flex-col gap-3 flex-grow">
-        <p className="text-sm leading-relaxed text-white/75 group-hover:text-white/90 transition-colors duration-300 line-clamp-4">
-          {description}
-        </p>
-
-        {/* CTA */}
-        <div className="mt-auto flex items-center gap-1 text-sm font-medium text-cyan-400/70 group-hover:text-cyan-400 transition-colors duration-300">
-          <span>View credential</span>
-          <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+      {/* Stub: issuer */}
+      <div className="flex h-[5.25rem] items-center gap-3 px-5">
+        <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-white p-1 ring-1 ring-white/10">
+          <Image src={logo} alt="" width={40} height={40} className="size-full object-contain" />
         </div>
-      </div>
-    </a>
-  );
-}
-
-/** Dot pagination indicator */
-function DotIndicator({ total, current }: { total: number; current: number }) {
-  return (
-    <div className="flex items-center justify-center gap-1.5 mt-5">
-      {Array.from({ length: total }).map((_, i) => (
-        <span
-          key={i}
-          className={`block rounded-full transition-all duration-300 ${
-            i === current
-              ? "w-5 h-1.5 bg-cyan-400"
-              : "w-1.5 h-1.5 bg-white/25"
-          }`}
+        <p className="min-w-0 flex-1 truncate text-sm font-medium text-soft">{org}</p>
+        <ArrowUpRight
+          aria-hidden="true"
+          className="size-4 shrink-0 text-soft transition-all duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand"
         />
-      ))}
-    </div>
-  );
-}
-
-/** Mobile-only swipeable snap carousel */
-function MobileCertCarousel() {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-
-    const onScroll = () => {
-      const cardWidth = el.offsetWidth;
-      const idx = Math.round(el.scrollLeft / cardWidth);
-      setActiveIndex(idx);
-    };
-
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
-  }, []);
-
-  return (
-    <div className="md:hidden">
-      {/* Scrollable track */}
-      <div
-        ref={scrollRef}
-        className="cert-carousel-track flex overflow-x-auto gap-0 scroll-smooth"
-        style={{
-          scrollSnapType: "x mandatory",
-          WebkitOverflowScrolling: "touch",
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
-      >
-        {certifications.map((cert) => (
-          <div
-            key={cert.title}
-            className="shrink-0 w-full px-4"
-            style={{ scrollSnapAlign: "center" }}
-          >
-            <CertCard {...cert} mobile />
-          </div>
-        ))}
       </div>
 
-      {/* Dot indicator */}
-      <DotIndicator total={certifications.length} current={activeIndex} />
+      {/* Perforation */}
+      <div aria-hidden="true" className="mx-4 border-t border-dashed border-white/15" />
 
-      {/* Counter */}
-      <p className="text-center text-xs text-white/30 mt-2 tabular-nums">
-        {activeIndex + 1} / {certifications.length}
-      </p>
-    </div>
+      {/* Body */}
+      <div className="flex flex-1 flex-col gap-2.5 px-5 pt-4 pb-6">
+        <h3 className="font-display text-lg font-semibold leading-snug tracking-tight text-white text-balance line-clamp-2">
+          {title}
+        </h3>
+        <p className="text-[0.9375rem] leading-[1.65] text-soft line-clamp-4">{description}</p>
+      </div>
+    </motion.a>
   );
 }
 
 export default function CertificationsSection() {
-  const doubled = [...certifications, ...certifications];
+  const trackRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLDivElement>(null);
+  const [filter, setFilter] = useState<string | null>(null);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const [overflows, setOverflows] = useState(true);
+
+  const visible = filter ? certifications.filter((c) => c.org === filter) : certifications;
+
+  // Thumb is moved through the DOM, not state, so scrolling never re-renders the row
+  const sync = useCallback(() => {
+    const el = trackRef.current;
+    const thumb = thumbRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setAtStart(el.scrollLeft <= 4);
+    setAtEnd(el.scrollLeft >= max - 4);
+    setOverflows(max > 4);
+    if (thumb) {
+      const size = el.clientWidth / el.scrollWidth;
+      thumb.style.width = `${size * 100}%`;
+      thumb.style.transform = `translateX(${max > 0 ? (el.scrollLeft / max) * ((1 - size) / size) * 100 : 0}%)`;
+    }
+  }, []);
+
+  useEffect(() => {
+    trackRef.current?.scrollTo({ left: 0 });
+    // wait for the layout animation to settle before measuring
+    const t = setTimeout(sync, 500);
+    sync();
+    window.addEventListener("resize", sync);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("resize", sync);
+    };
+  }, [filter, sync]);
+
+  const scrollByCard = (dir: 1 | -1) => {
+    const el = trackRef.current;
+    const card = el?.firstElementChild as HTMLElement | null;
+    if (!el || !card) return;
+    el.scrollBy({ left: dir * (card.offsetWidth + 16), behavior: "smooth" });
+  };
+
+  const arrow =
+    "hidden md:flex size-10 items-center justify-center rounded-full border border-hairline text-white/80 transition-colors duration-300 hover:border-brand/50 hover:text-brand disabled:opacity-25 disabled:pointer-events-none";
+  const chip = (active: boolean) =>
+    `inline-flex items-center gap-1.5 h-8 rounded-full border px-3 text-sm transition-colors duration-300 ${
+      active
+        ? "border-brand bg-brand text-ink font-medium"
+        : "border-hairline text-soft hover:border-white/25 hover:text-white"
+    }`;
 
   return (
-    <section
-      id="certifications"
-      className="w-full py-20 text-white relative overflow-hidden"
-    >
-      {/* Section heading */}
-      <motion.h2
-        className="text-3xl md:text-5xl font-bold mb-12 text-center text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-indigo-400"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
-      >
-        Certifications &amp; Achievements
-      </motion.h2>
-
-      {/* Desktop: seamless marquee */}
-      <div
-        className="pause-on-hover relative overflow-hidden hidden md:block"
-        style={{
-          maskImage:
-            "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
-        }}
-      >
-        <div className="animate-marquee flex w-max">
-          {doubled.map((cert, idx) => (
-            <CertCard key={`${cert.title}-${idx}`} {...cert} />
-          ))}
+    <div className="text-white">
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <h2 className="section-title">Certifications <span className="text-rose">&amp;</span> Achievements</h2>
+        <div className="flex gap-2 shrink-0">
+          <button type="button" aria-label="Previous certificates" className={arrow} disabled={atStart || !overflows} onClick={() => scrollByCard(-1)}>
+            <ChevronLeft size={18} />
+          </button>
+          <button type="button" aria-label="Next certificates" className={arrow} disabled={atEnd || !overflows} onClick={() => scrollByCard(1)}>
+            <ChevronRight size={18} />
+          </button>
         </div>
       </div>
 
-      {/* Mobile: swipeable snap carousel */}
-      <MobileCertCarousel />
+      <div role="group" aria-label="Filter by issuer" className="mb-8 flex flex-wrap gap-2">
+        <button type="button" aria-pressed={filter === null} className={chip(filter === null)} onClick={() => setFilter(null)}>
+          All <span className="tabular-nums opacity-70">{certifications.length}</span>
+        </button>
+        {issuers.map(({ org, count }) => (
+          <button
+            key={org}
+            type="button"
+            aria-pressed={filter === org}
+            className={chip(filter === org)}
+            onClick={() => setFilter(filter === org ? null : org)}
+          >
+            {org.replace(" Networking Academy", "")} <span className="tabular-nums opacity-70">{count}</span>
+          </button>
+        ))}
+      </div>
 
-      {/* Hint text — desktop only */}
-      <p className="mt-6 text-center text-xs text-white/25 tracking-widest uppercase select-none hidden md:block">
-        Hover to pause · Click to view
-      </p>
-      {/* Mobile swipe hint */}
-      <p className="mt-1 text-center text-xs text-white/25 tracking-widest uppercase select-none md:hidden">
-        Swipe to browse · Tap to open
-      </p>
-    </section>
+      {/* Bleeds to the page edge so the next pass peeks in on phones */}
+      <div
+        ref={trackRef}
+        onScroll={sync}
+        className="cert-carousel-track -mx-5 sm:-mx-8 px-5 sm:px-8 scroll-px-5 sm:scroll-px-8 flex gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain py-1"
+        style={{ scrollbarWidth: "none" }}
+      >
+        <AnimatePresence mode="popLayout" initial={false}>
+          {visible.map((cert) => (
+            <CredentialPass key={cert.title} {...cert} />
+          ))}
+        </AnimatePresence>
+      </div>
+
+      {/* Scroll position rail */}
+      <div
+        aria-hidden="true"
+        className={`mt-6 h-0.5 w-full max-w-xs overflow-hidden rounded-full bg-white/[0.07] transition-opacity duration-300 ${overflows ? "opacity-100" : "opacity-0"}`}
+      >
+        <div ref={thumbRef} className="h-full rounded-full bg-brand" />
+      </div>
+    </div>
   );
 }

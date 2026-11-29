@@ -8,6 +8,8 @@ export default function VantaFogBackground() {
     // Dynamically import THREE and Vanta inside useEffect so they
     // never execute during SSR (localStorage is not available server-side).
     let cancelled = false;
+    // Respect "reduce motion": skip the WebGL animation and leave the static gradient
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     void (async () => {
       const THREE = await import('three');
@@ -18,10 +20,11 @@ export default function VantaFogBackground() {
       effectRef.current = FOG({
         el: vantaRef.current,
         THREE,
-        highlightColor: 0xffb6c1,
-        midtoneColor: 0xccccff,
-        lowlightColor: 0x663399,
-        baseColor: 0x1a1a2e,
+        // palette: rose highlight, violet midtone, deep violet low, ink base
+        highlightColor: 0xf2a7c8,
+        midtoneColor: 0xb7a4f2,
+        lowlightColor: 0x55348f,
+        baseColor: 0x10131b,
         blurFactor: 0.5,
         speed: 5,
         zoom: 1.5,

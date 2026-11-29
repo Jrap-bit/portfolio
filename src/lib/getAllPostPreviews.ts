@@ -4,7 +4,7 @@ import { getPlaiceholder } from "plaiceholder";
 import fs from "fs";
 import path from "path";
 import { unstable_cache } from "next/cache";
-import { notion } from "~/lib/notion";
+import { mapWithLimit, notion, withNotionRetry } from "~/lib/notion";
 import { getAllPosts } from "./getAllPosts";
 
 export interface BlogPostPreview {
@@ -138,8 +138,14 @@ async function processPost(
         : `/images/blog/${rawCover}`
       : null;
 
-    // Count words from actual page content
-    const wordCount = await getPageWordCount(page.id);
+    // Count words from actual page content. If Notion still fails after retries,
+    // keep the post with a minimal read time rather than dropping it from the list.
+    let wordCount = 0;
+    try {
+      wordCount = await withNotionRetry(() => getPageWordCount(page.id));
+    } catch (err) {
+      console.warn(`Word count unavailable for ${slug}; keeping post`, err);
+    }
     const readTime = Math.max(1, Math.ceil(wordCount / 200));
 
     return { slug, title, excerpt, date, coverImage, readTime, wordCount };
@@ -152,9 +158,8 @@ async function processPost(
 async function fetchAllPostPreviews(): Promise<BlogPostPreview[]> {
   const posts = await getAllPosts();
 
-  const results = await Promise.all(
-    posts.map(({ slug, page }) => processPost(slug, page))
-  );
+  // A few at a time: firing ~60 requests at once trips Notion's rate limit
+  const results = await mapWithLimit(posts, 3, ({ slug, page }) => processPost(slug, page));
 
   return results.filter((post): post is BlogPostPreview => post !== null);
 }

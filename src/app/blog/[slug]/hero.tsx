@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { FiClock, FiCalendar, FiChevronDown } from "react-icons/fi";
 import { useRef } from "react";
 
@@ -26,7 +26,7 @@ export default function BlogHero({
   blurDataURL,
 }: BlogHeroProps) {
   const formattedDate = date
-    ? format(new Date(date), "MMMM d, yyyy")
+    ? format(parseISO(date), "MMMM d, yyyy") // parseISO reads "2026-10-27" as that local day, not UTC
     : "No date available";
     
   const contentRef = useRef<HTMLDivElement>(null);

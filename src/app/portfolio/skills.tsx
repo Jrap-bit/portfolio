@@ -1,8 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Badge } from "~/components/ui/badge";
-import { useEffect, useRef, useState } from "react";
 
 export default function SkillsSection() {
   const techSkills = {
@@ -61,135 +58,52 @@ export default function SkillsSection() {
     ],
   };
 
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-
-  useEffect(() => {
-    const checkOverflow = () => {
-      const el = scrollRef.current;
-      if (el) {
-        setIsOverflowing(el.scrollHeight > el.clientHeight);
-      }
-    };
-    checkOverflow();
-    window.addEventListener("resize", checkOverflow);
-    return () => window.removeEventListener("resize", checkOverflow);
-  }, []);
+  const groups = [
+    { heading: "Engineering", skills: techSkills, tint: "tint-cyan" },
+    { heading: "Product", skills: pmSkills, tint: "tint-violet" },
+  ];
 
   return (
-    <section
-      id="skills"
-      className="snap-start min-h-screen px-4 md:px-8 lg:px-12 py-12 md:py-16 bg-transparent flex flex-col justify-center items-center space-y-6"
-    >
-        {/* Section Title */}
-  <motion.h2
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.6 }}
-    viewport={{ once: true }}
-    className="text-5xl font-bold text-center mb-10 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400"
-  >
-    Skills & Tools
-  </motion.h2>
+    <div>
+      <h2 className="section-title mb-12 md:mb-16">
+        Skills <span className="text-rose">&amp;</span> Tools
+      </h2>
 
-  {isOverflowing && (
-            <div className="md:hidden text-sm text-neutral-500 -mt-4 mb-8 pl-1">
-              Psst... there’s more if you scroll 😏
-            </div>
-          )}
-
-    {/* Glowing Panel */}
-    <div className="relative w-full max-w-6xl md:h-[80%]">
-      <motion.div
-        initial={{ opacity: 0.6 }}
-        animate={{ opacity: [0.2, 0.5, 0.2] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -inset-1 bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-600 rounded-3xl blur-lg"
-      />
-
-      {/* Scrollable Content */}
-      <div
-        ref={scrollRef}
-        className="relative w-full h-full bg-black rounded-3xl p-6 md:p-8 overflow-y-auto md:max-h-[70vh] scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent"
-      >
-
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Technical Skills */}
-            <div className="space-y-6">
-              <motion.h2
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6 }}
-                viewport={{ once: true }}
-                className="text-3xl font-bold text-cyan-300"
-              >
-                Tech Stack
-              </motion.h2>
-
-              {Object.entries(techSkills).map(([group, skills], groupIdx) => (
-                <motion.div
+      <div className="flex flex-col gap-14 md:gap-20">
+        {groups.map((g) => (
+          <section key={g.heading} className={g.tint} aria-labelledby={`skills-${g.heading}`}>
+            <h3
+              id={`skills-${g.heading}`}
+              className="mb-5 flex items-center gap-3 font-display text-2xl md:text-3xl font-semibold tracking-tight text-white"
+            >
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-[var(--tint)]" />
+              {g.heading}
+            </h3>
+            <ul className="border-t border-hairline">
+              {Object.entries(g.skills).map(([group, skills]) => (
+                <li
                   key={group}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: groupIdx * 0.2 }}
-                  viewport={{ once: true }}
-                  className="space-y-3 group hover:scale-[1.01] transition-transform duration-300"
+                  className="group grid gap-x-8 gap-y-3 border-b border-hairline py-5 md:py-6 md:-mx-4 md:px-4 md:grid-cols-[16rem_1fr] md:items-baseline transition-colors duration-500 hover:bg-[color-mix(in_oklch,var(--tint)_5%,transparent)]"
                 >
-                  <h3 className="text-xl font-semibold text-cyan-200">{group}</h3>
-                  <div className="flex flex-wrap gap-2">
+                  <h4 className="font-display text-lg md:text-xl font-semibold tracking-tight text-white/90 transition-colors duration-300 group-hover:text-tint">
+                    {group}
+                  </h4>
+                  <ul className="flex flex-wrap gap-2">
                     {skills.map((skill) => (
-                      <Badge
+                      <li
                         key={skill}
-                        variant="outline"
-                        className="text-sm border-cyan-400 text-cyan-100 hover:bg-cyan-400 hover:text-black transition duration-300 ease-in-out cursor-default"
+                        className="rounded-full border border-hairline bg-white/[0.03] px-3.5 py-1.5 text-[0.9375rem] text-white/85 transition-colors duration-300 group-hover:border-[color-mix(in_oklch,var(--tint)_30%,transparent)] hover:!border-[var(--tint)] hover:text-tint"
                       >
                         {skill}
-                      </Badge>
+                      </li>
                     ))}
-                  </div>
-                </motion.div>
+                  </ul>
+                </li>
               ))}
-            </div>
-
-            {/* Product & Management */}
-            <div className="space-y-6">
-              <motion.h2
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6 }}
-                viewport={{ once: true }}
-                className="text-3xl font-bold text-indigo-300"
-              >
-                Product & Management
-              </motion.h2>
-
-              {Object.entries(pmSkills).map(([group, skills], groupIdx) => (
-                <motion.div
-                  key={group}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: groupIdx * 0.2 }}
-                  viewport={{ once: true }}
-                  className="space-y-3 group hover:scale-[1.01] transition-transform duration-300"
-                >
-                  <h3 className="text-xl font-semibold text-indigo-200">{group}</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {skills.map((skill) => (
-                      <Badge
-                        key={skill}
-                        variant="outline"
-                        className="text-sm border-indigo-400 text-indigo-100 hover:bg-indigo-400 hover:text-black transition duration-300 ease-in-out cursor-default"
-                      >
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
+            </ul>
+          </section>
+        ))}
       </div>
-    </section>
+    </div>
   );
 }
