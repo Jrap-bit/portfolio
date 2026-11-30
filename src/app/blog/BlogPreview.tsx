@@ -20,7 +20,9 @@ const textTints = [
 
 const MotionLink = motion.create(Link);
 
-export default function BlogPreview({ post, idx }: { post: BlogPostPreview; idx: number }) {
+// `uniform` crops every cover to the same height (used by the Recent Posts carousel);
+// the blog list leaves it off so covers keep their natural shape in the bento
+export default function BlogPreview({ post, idx, uniform = false }: { post: BlogPostPreview; idx: number; uniform?: boolean }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
   const [blurDataURL, setBlurDataURL] = useState<string | null>(null);
@@ -108,7 +110,7 @@ export default function BlogPreview({ post, idx }: { post: BlogPostPreview; idx:
                 width={800}
                 height={1000}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="block h-auto w-full max-h-[560px] min-h-[260px] object-cover transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
+                className={`block w-full object-cover ${uniform ? "h-[300px]" : "h-auto max-h-[560px] min-h-[260px]"} transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.04]`}
                 onLoad={(e) => {
                   const a = accentFromImage(e.currentTarget);
                   if (a) setAccent(a);
@@ -129,7 +131,7 @@ export default function BlogPreview({ post, idx }: { post: BlogPostPreview; idx:
             </div>
           </>
         ) : (
-          <div className={`relative flex min-h-[260px] flex-col justify-end bg-gradient-to-br ${textTints[idx % textTints.length]} p-6`}>
+          <div className={`relative flex ${uniform ? "h-[300px]" : "min-h-[260px]"} flex-col justify-end bg-gradient-to-br ${textTints[idx % textTints.length]} p-6`}>
             {arrow}
             <div className="mb-3">{meta}</div>
             <h3 className="font-display text-3xl font-semibold leading-tight tracking-tight text-white text-balance">

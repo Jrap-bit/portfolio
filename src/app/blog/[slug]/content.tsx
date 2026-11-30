@@ -3,12 +3,13 @@
 import { renderBlocks } from "~/lib/notion-renderer";
 import type { BlockObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useInView } from "framer-motion";
+import { motion, AnimatePresence, useInView, useScroll, useSpring, useTransform } from "framer-motion";
 import { FiTwitter, FiLinkedin, FiLink } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import BlogEngagement from "./BlogEngagement";
 import { api } from "~/trpc/react";
 import type { BlogPostPreview } from "~/lib/getAllPostPreviews";
+import { format, parseISO } from "date-fns";
 
 interface ContentRendererProps {
   blocks: BlockObjectResponse[];
@@ -16,6 +17,7 @@ interface ContentRendererProps {
   readTime: number;
   wordCount: number;
   slug: string;
+  date?: string | null;
   recentPosts?: BlogPostPreview[];
 }
 
@@ -82,13 +84,22 @@ function Reveal({ children }: { children: React.ReactNode }) {
 export default function ContentRenderer({
   blocks,
   title,
+  readTime,
   slug,
+  date,
   recentPosts,
 }: ContentRendererProps) {
   const [copied, setCopied] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [showMobileDrawer, setShowMobileDrawer] = useState(false);
   const contentEndRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLElement>(null);
+
+  // Reading progress: 0 when the article starts, 1 when its end reaches the bottom of the screen
+  const { scrollYProgress } = useScroll({ target: articleRef, offset: ["start 70%", "end end"] });
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
+  const lightLeft = useTransform(progress, (v) => `${Math.min(1, Math.max(0, v)) * 100}%`);
+  const percentRead = useTransform(progress, (v) => `${Math.round(Math.min(1, Math.max(0, v)) * 100)}% read`);
   const utils = api.useUtils();
 
   const viewMutation = api.views.increment.useMutation({
@@ -143,7 +154,18 @@ export default function ContentRenderer({
 
   return (
     <div className="relative">
-      <main className="max-w-5xl mx-auto px-6 pt-24 pb-16 text-white">
+      {/* Reading progress line for phones/tablets; on wide screens the sticky sidebar shows "% read" instead */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] xl:hidden">
+        <motion.div
+          style={{ scaleX: progress }}
+          className="h-full origin-left bg-[linear-gradient(90deg,transparent,var(--post-accent,oklch(0.85_0.1_220)))]"
+        />
+        <motion.span
+          style={{ left: lightLeft }}
+          className="absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_3px_var(--post-accent,oklch(0.85_0.1_220))]"
+        />
+      </div>
+      <main className="max-w-7xl mx-auto px-6 pt-6 md:pt-10 pb-16 text-white">
 
         {/* Floating Share Bar (Desktop Only) */}
         <AnimatePresence>
@@ -153,7 +175,7 @@ export default function ContentRenderer({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
-              className="fixed left-4 top-1/2 transform -translate-y-1/2 sm:flex flex-col space-y-4 z-20 hidden md:flex"
+              className="fixed left-3 top-1/2 transform -translate-y-1/2 flex-col space-y-4 z-20 hidden md:flex"
             >
               <ShareButton platform="Twitter" onClick={() => handleShare("twitter")}>
                 <FiTwitter className="text-blue-400" size={20} />
@@ -172,12 +194,33 @@ export default function ContentRenderer({
           )}
         </AnimatePresence>
 
-        {/* Blog Content */}
-        <article className="mt-12 space-y-8">
-          {blocks.map((block) => (
-            <Reveal key={block.id}>{renderBlocks([block])}</Reveal>
-          ))}
-        </article>
+        {/* Wide screens: the prose sits between two sticky rails instead of empty black */}
+        <div className="xl:grid xl:grid-cols-[10rem_minmax(0,48rem)_10rem] xl:justify-center xl:gap-8">
+          <aside className="hidden xl:block">
+            <div className="sticky top-24 space-y-5 text-sm">
+              <p className="font-display text-lg font-semibold leading-snug tracking-tight text-white text-balance">{title}</p>
+              <p className="text-white/55">
+                {date ? `${format(parseISO(date), "MMM d, yyyy")} · ` : ""}
+                {readTime} min read
+              </p>
+              <div className="space-y-2">
+                <div className="h-px w-full overflow-hidden bg-white/10">
+                  <motion.div style={{ scaleX: progress }} className="h-full origin-left bg-[var(--post-accent,oklch(0.85_0.1_220))]" />
+                </div>
+                <motion.p className="tabular-nums text-white/55">{percentRead}</motion.p>
+              </div>
+            </div>
+          </aside>
+
+          <article ref={articleRef} className="mx-auto max-w-[48rem] space-y-8 xl:mx-0">
+            {blocks.map((block) => (
+              <Reveal key={block.id}>{renderBlocks([block])}</Reveal>
+            ))}
+          </article>
+
+          {/* empty twin of the left rail, keeps the text centred */}
+          <div className="hidden xl:block" aria-hidden="true" />
+        </div>
 
         <div ref={contentEndRef} className="" />
 
@@ -236,7 +279,9 @@ export default function ContentRenderer({
           )}
         </AnimatePresence>
 
-        <BlogEngagement slug={slug} viewCount={viewCount} recentPosts={recentPosts} />
+        <div className="mx-auto max-w-6xl">
+          <BlogEngagement slug={slug} viewCount={viewCount} recentPosts={recentPosts} />
+        </div>
 
 
         {/* Global Font Styling */}
@@ -264,6 +309,20 @@ export default function ContentRenderer({
           }
           .prose-custom p {
             margin-bottom: 1.8rem;
+          }
+          /* Each post's accent comes from its cover (set by the hero) */
+          .prose-custom em {
+            color: color-mix(in oklab, var(--post-accent, #ffffff) 45%, #ffffff);
+          }
+          .prose-custom a {
+            color: color-mix(in oklab, var(--post-accent, #8fd9ea) 80%, #ffffff);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-decoration-color: color-mix(in oklab, var(--post-accent, #8fd9ea) 50%, transparent);
+          }
+          .prose-custom ::selection {
+            background: color-mix(in oklab, var(--post-accent, #8fd9ea) 45%, transparent);
+            color: #fff;
           }
 
           .prose-custom code {

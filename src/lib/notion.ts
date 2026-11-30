@@ -1,5 +1,6 @@
 // lib/notion.ts
 import { APIErrorCode, Client, ClientErrorCode, isNotionClientError } from "@notionhq/client";
+import { unstable_cache } from "next/cache";
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 
 export const notion = new Client({
@@ -43,9 +44,9 @@ export async function mapWithLimit<T, R>(items: T[], limit: number, fn: (item: T
   return results;
 }
 
-export async function getPageMetadata(slug: string) {
+async function fetchPageMetadata(slug: string) {
   const databaseId = process.env.NOTION_DATABASE_ID!;
-  const response = await notion.databases.query({
+  const response = await withNotionRetry(() => notion.databases.query({
     database_id: databaseId,
     filter: {
       property: "Slug",
@@ -53,7 +54,7 @@ export async function getPageMetadata(slug: string) {
         equals: slug,
       },
     },
-  });
+  }));
 
   const page = response.results[0];
   if (!page) return null;
@@ -61,8 +62,15 @@ export async function getPageMetadata(slug: string) {
   return page as PageObjectResponse;
 }
 
+// Cached for 60s like the post list: a post page used to query Notion twice per visit
+// (once for its metadata, once for the page) and again on every repeat visit.
+export const getPageMetadata = unstable_cache(fetchPageMetadata, ["post-metadata"], {
+  revalidate: 60,
+  tags: ["blog-posts"],
+});
+
 // Notion returns at most 100 blocks per call; follow the cursor so long posts aren't cut off
-export async function getPageContent(pageId: string) {
+async function fetchPageContent(pageId: string) {
   const blocks: Awaited<ReturnType<typeof notion.blocks.children.list>>["results"] = [];
   let cursor: string | undefined = undefined;
   do {
@@ -74,3 +82,8 @@ export async function getPageContent(pageId: string) {
   } while (cursor);
   return blocks;
 }
+
+export const getPageContent = unstable_cache(fetchPageContent, ["post-content"], {
+  revalidate: 60,
+  tags: ["blog-posts"],
+});
