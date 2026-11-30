@@ -1,110 +1,58 @@
-# Parjanya’s Portfolio & Blog
+# portfolio
 
-A minimalist, poetic digital garden crafted with the T3 Stack — blending introspective writing with expressive design.
+My site: the portal at `/`, the portfolio at `/portfolio`, the blog at `/blog`.
+Live at https://parjanya.vercel.app, deployed by Vercel from `main`.
 
-## ✨ Features
+Next.js (App Router), Tailwind v4, tRPC + Prisma for views/likes/comments, Notion for blog posts.
 
-- **Notion-Powered Blog**: Fetches content dynamically from a Notion database.
-- **Dynamic Routing**: Next.js App Router with dynamic slugs for blog posts.
-- **Responsive Design**: TailwindCSS with Satoshi font for clean typography.
-- **Animations**: Subtle animations using Framer Motion.
-- **Glassmorphism Touches**: Modern UI elements with glass-like effects.
-- **Dark Theme**: Consistent dark mode across the site.
-- **Blog Enhancements**:
-  - Cover images stored locally in `/public/images/blog/[slug].ext`.
-  - Title, excerpt, word count, read time, and shareable hero section.
-  - View count tracking with Prisma and tRPC.
-  - Like system with localStorage memory.
-  - Anonymous comments with rate limiting, honeypot, and spam filtering.
+## Running it
 
-## 🛠️ Tech Stack
+```
+pnpm install
+pnpm dev
+```
 
-- **Framework**: [Next.js](https://nextjs.org/)
-- **Styling**: [TailwindCSS](https://tailwindcss.com/)
-- **Type Safety**: [TypeScript](https://www.typescriptlang.org/)
-- **Database ORM**: [Prisma](https://www.prisma.io/)
-- **API Layer**: [tRPC](https://trpc.io/)
-- **CMS**: [Notion](https://www.notion.so/) (via API)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
+Only run one `pnpm dev` at a time in this folder. Two dev servers share `.next` and corrupt it.
+If pages load without styles or a route 404s on its JS, stop the server, `rm -rf .next`, start again.
 
-## 🚀 Getting Started
+`pnpm build` is the real check before merging (same as Vercel).
 
-### Prerequisites
+## .env
 
-- Node.js (v16 or later)
-- pnpm (preferred) or npm/yarn
-- Notion API integration with a database for blog posts
-- Prisma-compatible database (e.g., SQLite, PostgreSQL)
+```
+DATABASE_URL            postgres, for views / likes / comments
+NOTION_TOKEN            Notion integration secret
+NOTION_DATABASE_ID      the blog database
+SPOTIFY_CLIENT_ID       "currently listening" card
+SPOTIFY_CLIENT_SECRET
+SPOTIFY_REFRESH_TOKEN   get a new one via /api/spotify/callback if it stops working
+SPOTIFY_REDIRECT_URI
+```
 
-### Installation
+Same values go in Vercel's project settings.
 
-1. **Clone the repository**:
+## Writing a blog post
 
-   ```bash
-   git clone https://github.com/Jrap-bit/portfolio.git
-   cd portfolio
-   ```
+In the Notion database, a post needs:
 
-2. **Install dependencies**:
+- **Title**, **Slug** (the URL), **Date**, **Excerpt**
+- **Cover**: either a filename in `public/images/blog/` (e.g. `3am.jpg`) or a full image URL (Cloudinary works)
+- **Published** ticked: the post page exists
+- **Seen** ticked: it shows up in the blog list
 
-   ```bash
-   pnpm install
-   ```
+The list refreshes about once a minute. Card colours come from the cover automatically.
 
-3. **Set up environment variables**:
+## Where things live
 
-   Create a `.env` file in the root directory and add the following:
-
-   ```env
-   DATABASE_URL="your_database_url"
-   NOTION_API_KEY="your_notion_api_key"
-   NOTION_DATABASE_ID="your_notion_database_id"
-   ```
-
-4. **Generate Prisma Client**:
-
-   ```bash
-   pnpm prisma generate
-   ```
-
-5. **Run the development server**:
-
-   ```bash
-   pnpm dev
-   ```
-
-   Open [http://localhost:3000](http://localhost:3000) to view the site.
-
-## 🧩 Project Structure
-
-- `/app`: Next.js App Router pages and layouts.
-- `/components`: Reusable UI components.
-- `/lib`: Utility functions and helpers.
-- `/public`: Static assets including images.
-- `/server`: tRPC routers and context.
-- `/styles`: Global styles and Tailwind configuration.
-
-## 📝 Customization
-
-- **Blog Posts**: Managed via Notion. Each post should have properties: Title, Slug, Cover, Date, Excerpt.
-- **Cover Images**: Stored locally in `/public/images/blog/` with filenames matching the slug.
-- **Comments**: Anonymous comments with optional name, 1000-character limit, and spam protection.
-- **Likes**: Users can like posts; likes are stored in the database and tracked via localStorage to prevent multiple likes from the same user.
-
-## 📦 Deployment
-
-The site is ready for deployment on platforms like [Vercel](https://vercel.com/):
-
-1. **Push to GitHub**:
-
-   Ensure your code is committed and pushed to a GitHub repository.
-
-2. **Import to Vercel**:
-
-   - Log in to Vercel and import your GitHub repository.
-   - Set the environment variables in the Vercel dashboard.
-   - Deploy the project.
-
-## 📄 License
-
-This project is open-source and available under the [MIT License](LICENSE).
+- Portal: `src/app/page.tsx`
+- Portfolio sections: `src/app/portfolio/`. Content is inline in each file:
+  - experience: `timeline.tsx`
+  - skills: `skills.tsx`
+  - certificates: `Certifications.tsx`
+  - projects: `projects.tsx` (add a screenshot later by setting `src: "/images/projects/<name>.png"`)
+  - about cards: `cards/`
+- Blog list and post pages: `src/app/blog/`
+- Notion fetching: `src/lib/notion.ts`, `src/lib/getAllPosts.ts`, `src/lib/getAllPostPreviews.ts`
+  (requests go 3 at a time with retries because Notion rate-limits; don't switch back to firing them all at once)
+- Colours, fonts, shared styles (`panel`, `btn-primary`, `section-title`, …): `src/styles/globals.css`
+- Database schema: `prisma/schema.prisma`

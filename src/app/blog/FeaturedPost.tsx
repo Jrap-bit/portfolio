@@ -69,8 +69,7 @@ export default function FeaturedPost({ post }: { post: BlogPostPreview }) {
         )}
 
         <div className="absolute inset-0 px-6 py-6 md:px-10 md:py-9 flex flex-col justify-end z-10">
-          <p className="self-start inline-flex items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--accent)_35%,transparent)] bg-black/40 px-3 py-1 text-xs font-medium tracking-wide text-white/85 backdrop-blur-md">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--accent)]" />
+          <p className="self-start inline-flex items-center rounded-full border border-[color-mix(in_oklab,var(--accent)_35%,transparent)] bg-black/40 px-3 py-1 text-xs font-medium tracking-wide text-white/85 backdrop-blur-md">
             Latest · {formatDate(post.date)} · {post.readTime} min read
           </p>
           <h2 className="mt-4 font-display text-4xl md:text-6xl font-bold leading-[1.02] tracking-tight text-white text-balance">
