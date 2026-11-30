@@ -119,8 +119,8 @@ function Comments({ slug }: { slug: string }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 20 }}
+      whileInView={{ y: 0 }}
       transition={{ duration: 0.5 }}
       viewport={{ once: true }}
     >
@@ -221,8 +221,8 @@ export default function BlogEngagement({
       {/* Likes and view count — loads independently */}
       <motion.div
         className="flex items-center justify-between mb-12"
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ y: 10 }}
+        whileInView={{ y: 0 }}
         transition={{ duration: 0.4 }}
         viewport={{ once: true }}
       >
@@ -238,7 +238,10 @@ export default function BlogEngagement({
       />
 
       {/* Comments — loads independently */}
-      <Comments slug={slug} />
+      {/* Form and thread stay at a readable width while the carousel uses the full row */}
+      <div className="max-w-3xl">
+        <Comments slug={slug} />
+      </div>
 
     </section>
   );

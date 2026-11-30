@@ -95,6 +95,14 @@ async function getPageWordCount(pageId: string): Promise<number> {
   return wordCount;
 }
 
+// Word counts need a post's full content, the expensive part of building the list.
+// Cache them per post and key on its last-edited time: a refresh only recounts posts that changed.
+const getCachedWordCount = unstable_cache(
+  async (pageId: string, _lastEdited: string) => withNotionRetry(() => getPageWordCount(pageId)),
+  ["post-word-count"],
+  { revalidate: false, tags: ["post-word-count"] },
+);
+
 async function processPost(
   slug: string,
   page: any
@@ -142,7 +150,7 @@ async function processPost(
     // keep the post with a minimal read time rather than dropping it from the list.
     let wordCount = 0;
     try {
-      wordCount = await withNotionRetry(() => getPageWordCount(page.id));
+      wordCount = await getCachedWordCount(page.id, page.last_edited_time ?? "");
     } catch (err) {
       console.warn(`Word count unavailable for ${slug}; keeping post`, err);
     }

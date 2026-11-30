@@ -9,7 +9,7 @@ import type { BlockObjectResponse } from "@notionhq/client/build/src/api-endpoin
 import { getAllPosts } from "~/lib/getAllPosts";
 import { getAllPostPreviews } from "~/lib/getAllPostPreviews";
 import type { Metadata } from "next";
-import Footer from './footer';
+import Footer from "~/components/blog-footer";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -163,7 +163,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   // Exclude the current post from the carousel
   const recentPosts = allPreviews
     .filter((p) => p.slug !== slug)
-    .slice(0, 5);
+    .slice(0, 6);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-black">
@@ -182,10 +182,11 @@ export default async function BlogPostPage({ params }: PageProps) {
         readTime={readTime}
         wordCount={wordCount}
         slug={slug}
+        date={publishedAt}
         recentPosts={recentPosts}
       />
 
-      <Footer wordCount={wordCount} />
+      <Footer wordCount={wordCount} variant="post" />
     </div>
   );
 }

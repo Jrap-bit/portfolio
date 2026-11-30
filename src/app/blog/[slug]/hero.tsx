@@ -4,7 +4,8 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import { format, parseISO } from "date-fns";
 import { FiClock, FiCalendar, FiChevronDown } from "react-icons/fi";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { accentFromImage } from "~/lib/imageAccent";
 
 interface BlogHeroProps {
   title: string;
@@ -30,6 +31,13 @@ export default function BlogHero({
     : "No date available";
     
   const contentRef = useRef<HTMLDivElement>(null);
+
+  // The post's accent (sampled from the cover) is shared with the article via a CSS variable
+  useEffect(() => {
+    return () => {
+      document.documentElement.style.removeProperty("--post-accent");
+    };
+  }, []);
   const heroRef = useRef<HTMLDivElement>(null);
   
   const { scrollY } = useScroll();
@@ -64,6 +72,10 @@ export default function BlogHero({
                   className="object-cover transition-transform duration-700"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
                   blurDataURL={blurDataURL ?? undefined}
+                  onLoad={(e) => {
+                    const a = accentFromImage(e.currentTarget);
+                    if (a) document.documentElement.style.setProperty("--post-accent", a);
+                  }}
                 />
               </motion.div>
               {/* Dark overlay with gradient */}
@@ -145,7 +157,7 @@ export default function BlogHero({
                 <div className="flex items-center">
                   <span>{wordCount} words</span>
                 </div>
-                <div className="h-3 w-3 shrink-0 rounded-full bg-white" />
+                <span aria-hidden="true" className="text-white/50">·</span>
                 <div className="flex items-center">
                   <FiClock className="mr-2" />
                   <span>{readTime} min read</span>
@@ -177,7 +189,7 @@ export default function BlogHero({
         {/* Scroll to read button in a separate section */}
         <div className="bg-black">
           <motion.div 
-            className="text-center py-8"
+            className="text-center pt-6 pb-2"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.5 }}
