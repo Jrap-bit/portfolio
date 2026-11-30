@@ -68,8 +68,7 @@ export default function BlogPreview({ post, idx }: { post: BlogPostPreview; idx:
   }, [isInView, post.coverImage]);
 
   const meta = (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_oklab,var(--accent)_35%,transparent)] bg-black/40 px-2.5 py-1 text-[11px] font-medium tracking-wide text-white/85 backdrop-blur-md transition-colors duration-700">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--accent)] transition-colors duration-700" />
+    <span className="inline-flex items-center rounded-full border border-[color-mix(in_oklab,var(--accent)_35%,transparent)] bg-black/40 px-2.5 py-1 text-[11px] font-medium tracking-wide text-white/85 backdrop-blur-md transition-colors duration-700">
       {formatDate(post.date)} · {post.readTime} min read
     </span>
   );
